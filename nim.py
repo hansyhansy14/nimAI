@@ -45,23 +45,20 @@ class NimAI():
         self.update_q_value(old_state, action, old_q, reward, best_future_q)
 
     def get_q_value(self, state, action):
-        """
-    Return the Q-value for a given state-action pair.
-    
-    Parameters:
-        state (list): The current game state.
-        action (tuple): The action being evaluated.
+        # convert state list to tuple so it can be used as a dictionary key
+        state_tuple = tuple(state)
 
-    Returns:
-        float: The Q-value associated with the (state, action) pair. 
-               Returns 0 if the pair is not yet in the Q-table.
-    """
-        print(self.q)
+        # check if (state, action) exists
+        if (state_tuple, action) in self.q:
+            return self.q[(state_tuple, action)]
+        
+        # if not learnt, return 0
+        return 0
 
     def update_q_value(self, state, action, old_q, reward, future_q):
         """
     Update the Q-value for a state-action pair using the Q-learning formula.
-    
+
     Parameters:
         state (list): The current game state.
         action (tuple): The action taken.
@@ -69,20 +66,38 @@ class NimAI():
         reward (float): The reward received after taking the action.
         future_q (float): The maximum Q-value for the next state.
     """
-        raise NotImplementedError
+        state_tuple = tuple(state)
+        future_q = old_q + self.alpha * (reward + self.epsilon * future_q - old_q)
+        self.q[(state_tuple,action)]=future_q
+        
     
     def best_future_reward(self, state):
-            """
-    Determine the highest Q-value among all possible actions in a given state.
-    
-    Parameters:
-        state (list): The state for which to compute the best future reward.
+        """
+        Determine the highest Q-value among all possible actions in a given state.
         
-    Returns:
-        float: The highest Q-value among available actions. 
-               Returns 0 if no actions are available.
-    """
-            raise NotImplementedError
+        Parameters:
+            state (list): The state for which to compute the best future reward.
+            
+        Returns:
+            float: The highest Q-value among available actions. 
+                Returns 0 if no actions are available.
+        """
+
+
+        actions = Nim.available_actions(state)
+        if not actions:
+            return 0 # return 0 if no action is known
+
+        state_tuple = tuple(state)
+        max_q = float("-inf")
+
+        for action in actions:
+            q = self.q.get((state_tuple, action), 0) 
+            if q > max_q:
+                max_q = q
+
+        return max_q
+
 
     def choose_action(self, state, epsilon=True):
         """
@@ -95,7 +110,29 @@ class NimAI():
     Returns:
         tuple: The chosen action from the available actions.
     """
-        raise NotImplementedError
+        actions = list(Nim.available_actions(state))
+        state_tuple = tuple(state)
+
+        if not actions:
+            return None  # no actions possible
+
+        # if epsilon is true, choose a random action
+        if epsilon and random.random() < self.epsilon:
+            return random.choice(actions)
+
+        # choose best action
+        best_q = float("-inf")
+        best_actions = []
+
+        for action in actions:
+            q = self.q.get((state_tuple, action), 0)
+            if q > best_q:
+                best_q = q
+                best_actions = [action]
+            elif q == best_q:
+                best_actions.append(action)
+
+        return random.choice(best_actions)  # returns a random choice of the best actions in case there are multiple
 
 def train(n):
     player = NimAI()
