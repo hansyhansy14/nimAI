@@ -28,8 +28,6 @@ class Nim():
         if all(pile == 0 for pile in self.piles):
             self.winner = self.player
 
-
-
 class NimAI():
     def __init__(self, alpha=0.5, epsilon=0.1):
         self.q = dict()  # Q-value table
@@ -90,7 +88,7 @@ class NimAI():
 
         state_tuple = tuple(state)
         max_q = float("-inf")
-
+        
         for action in actions:
             q = self.q.get((state_tuple, action), 0) 
             if q > max_q:
@@ -104,7 +102,7 @@ class NimAI():
     Choose an action for the given state using an epsilon-greedy strategy.
     
     Parameters:
-        state (list): The current game state.
+        state (list): The current gamem state.
         epsilon (bool): If True, use epsilon-greedy exploration; otherwise, choose the best action.
     
     Returns:

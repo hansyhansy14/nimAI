@@ -91,6 +91,8 @@ def draw_game_state():
 def remove_stones():
     """Removes the selected stones from the selected pile."""
     global player_turn, selected_pile
+    if not selected_stones:
+        return  # Do nothing if nothing is selected
     for pile_index, stone_index in selected_stones:
         piles[pile_index] -= 1
     selected_stones.clear()
@@ -102,11 +104,14 @@ def handle_selection(pile_index, stone_index):
     """Handles selecting or deselecting stones, ensuring only one pile can be selected."""
     global selected_pile
     if selected_pile is None or selected_pile == pile_index:
-        selected_pile = pile_index  # Lock the selection to the current pile
         if (pile_index, stone_index) in selected_stones:
             selected_stones.remove((pile_index, stone_index))  # Deselect
+            # If no stones are selected anymore, allow switching piles
+            if not selected_stones:
+                selected_pile = None
         else:
             selected_stones.append((pile_index, stone_index))  # Select
+            selected_pile = pile_index  # Lock the selection to the current pile
 
 def restart_game():
     """Restarts the game."""
